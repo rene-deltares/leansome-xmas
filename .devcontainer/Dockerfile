@@ -19,6 +19,7 @@ useradd --uid 1000 --gid dev --create-home --shell /bin/bash dev
 
 cat >> /etc/bash.bashrc <<'BASHRC_EOF'
 # Save bash history before each prompt
+HISTFILE="$HOME/.bash-history/history"
 shopt -s histappend
 PROMPT_COMMAND+=('history -a')
 BASHRC_EOF
@@ -26,10 +27,23 @@ EOF
 
 USER dev
 
+# Create mount points for volume mounts in home directory.
+RUN umask 077 && mkdir -p \
+    /home/dev/.bash-history \
+    /home/dev/.cache \
+    /home/dev/.copilot \
+    /home/dev/.vscode-server
+
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
 RUN <<EOF
 set -eo pipefail
 curl -fsSL https://astral.sh/uv/install.sh | sh
 uv python install 3.15
+EOF
+
+RUN <<EOF
+set -eo pipefail
+uv tool install ruff
+uv tool install ty
 EOF

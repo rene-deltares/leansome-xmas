@@ -1,5 +1,5 @@
 [project]
-name = "lean-python-tools"
+name = "eleanor"
 version = "0.1.0"
 requires-python = "==3.15.*"
 dependencies = [
@@ -7,3 +7,13 @@ dependencies = [
     "numpy~=2.5.5",
     "pydantic~=2.14.4",
 ]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
