@@ -1,6 +1,0 @@
-name = "trial"
-version = "0.1.0"
-defaultTargets = ["Trial"]
-
-[[lean_lib]]
-name = "Trial"
