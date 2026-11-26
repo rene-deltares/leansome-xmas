@@ -1,0 +1,16 @@
+{
+  "name": "Debian",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "dev",
+  "mounts": [
+    "source=lean-home-dev,target=/home/dev,type=volume"
+  ],
+  "remoteEnv": {
+    "PATH": "${containerWorkspaceFolder}/python/.venv/bin:${containerEnv:PATH}",
+    "UV_LINK_MODE": "copy"
+  },
+  "postCreateCommand": ["uv", "sync", "--locked", "--project", "${containerWorkspaceFolder}/python"],
+  "waitFor": "postCreateCommand"
+}
