@@ -8,6 +8,7 @@
     "source=lean-bash-history,target=/home/dev/.bash-history,type=volume",
     "source=lean-cache,target=/home/dev/.cache,type=volume",
     "source=lean-copilot,target=/home/dev/.copilot,type=volume",
+    "source=lean-elan,target=/home/dev/.elan,type=volume",
     "source=lean-vscode-server,target=/home/dev/.vscode-server,type=volume"
   ],
   "remoteEnv": {
@@ -19,7 +20,8 @@
       "extensions": [
         "charliermarsh.ruff",
         "astral-sh.ty",
-        "ms-python.debugpy"
+        "ms-python.debugpy",
+        "leanprover.lean4"
       ]
     }
   },

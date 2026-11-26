@@ -25,6 +25,12 @@ PROMPT_COMMAND+=('history -a')
 BASHRC_EOF
 EOF
 
+RUN --mount=type=tmpfs,target=/tmp/elan <<EOF
+set -eo pipefail
+curl -fsSL https://elan.lean-lang.org/elan-init.sh | ELAN_HOME=/tmp/elan sh -s -- -y --no-modify-path --default-toolchain none
+cp -a /tmp/elan/bin/* /usr/local/bin/
+EOF
+
 USER dev
 
 # Create mount points for volume mounts in home directory.
@@ -32,7 +38,11 @@ RUN umask 077 && mkdir -p \
     /home/dev/.bash-history \
     /home/dev/.cache \
     /home/dev/.copilot \
+    /home/dev/.elan \
     /home/dev/.vscode-server
+
+# Install lean and lake using elan
+RUN elan default stable
 
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
