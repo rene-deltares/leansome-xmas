@@ -189,10 +189,77 @@ open Classical
 
 variable (p q r : Prop)
 
-example : (p → q ∨ r) → ((p → q) ∨ (p → r)) := sorry
-example : ¬(p ∧ q) → ¬p ∨ ¬q := sorry
-example : ¬(p → q) → p ∧ ¬q := sorry
-example : (p → q) → (¬p ∨ q) := sorry
-example : (¬q → ¬p) → (p → q) := sorry
+example : (p → q ∨ r) → ((p → q) ∨ (p → r)) :=
+  (λ h : p → q ∨ r => show (p → q) ∨ (p → r) from
+    Or.elim (em p)
+    (λ hp : p =>
+      Or.elim (h hp)
+        (λ hq : q => Or.inl (λ _ : p => hq))
+        (λ hr : r => Or.inr (λ _ : p => hr))
+    )
+    (λ hnp : ¬p =>
+      Or.inl (λ hp : p => show q from absurd hp hnp)
+    )
+  )
+
+example : ¬(p ∧ q) → ¬p ∨ ¬q :=
+  (λ h : ¬(p ∧ q) => show ¬p ∨ ¬q from
+    Or.elim (em p)
+      (λ hp : p =>
+        Or.elim (em q)
+          (λ hq : q => absurd (And.intro hp hq) h)
+          (λ hnq : ¬q => Or.inr hnq)
+      )
+      (λ hnp : ¬p => Or.inl hnp)
+  )
+
+example : ¬(p → q) → p ∧ ¬q :=
+  (λ h_not_p_imp_q : ¬(p → q) => show p ∧ ¬q from
+    Or.elim (em p)
+      (λ hp : p =>
+        Or.elim (em q)
+          (λ hq : q => absurd (λ _ : p => hq) h_not_p_imp_q)
+          (λ hnq : ¬q => And.intro hp hnq)
+      )
+      (λ hnp : ¬p =>
+        Or.elim (em q)
+          (λ hq : q =>
+            have h_p_imp_q : p → q := (λ _ : p => hq)
+            absurd h_p_imp_q h_not_p_imp_q
+          )
+          (λ _ : ¬q =>
+            have h_p_imp_q : p → q := (λ hp : p => absurd hp hnp)
+            absurd h_p_imp_q h_not_p_imp_q
+          )
+      )
+  )
+
+example : (p → q) → (¬p ∨ q) :=
+  (λ h : p → q => show ¬p ∨ q from
+    Or.elim (em p)
+      (λ hp : p => Or.inr (h hp))
+      (λ hnp : ¬p => Or.inl hnp)
+  )
+
+example : (¬q → ¬p) → (p → q) :=
+  (λ (h : ¬q → ¬p) (hp : p) => show q from
+    Or.elim (em q)
+      (λ hq : q => hq)
+      (λ hnq : ¬q => absurd hp (h hnq))
+  )
+
 example : p ∨ ¬p := em p
-example : (((p → q) → p) → p) := sorry
+
+example : (((p → q) → p) → p) :=
+  (λ h : (p → q) → p => show p from
+    Or.elim (em q)
+      (λ hq : q => h (λ _ : p => hq))
+      (λ _ : ¬q =>
+        Or.elim (em p)
+          (λ hp : p => hp)
+          (λ hnp : ¬p =>
+            have h_p_imp_q : p → q := (λ hp : p => absurd hp hnp)
+            h h_p_imp_q
+          )
+      )
+  )
