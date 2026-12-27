@@ -8,7 +8,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 set -eo pipefail
 rm -f /etc/apt/apt.conf.d/docker-clean
 apt-get update
-apt-get install -y --no-install-recommends bat ca-certificates curl git gnu-which ripgrep
+apt-get install -y --no-install-recommends bat ca-certificates curl gh git gnu-which ripgrep
 ln -s /usr/bin/batcat /usr/local/bin/bat
 EOF
 
