@@ -184,6 +184,12 @@ example : (p → q) → (¬q → ¬p) :=
     )
   )
 
+example : ¬(p ↔ ¬p) :=
+  (λ h : p ↔ ¬p => show False from
+    have hnp : ¬p := (λ hp : p => h.mp hp hp)
+    have hp := h.mpr hnp
+    hnp hp
+  )
 
 open Classical
 
