@@ -79,7 +79,11 @@ section Ex3
 
   example (h : ∀ x : men, shaves barber x ↔ ¬ shaves x x) : False :=
     have hparadox : shaves barber barber ↔ ¬ shaves barber barber := h barber
-    have h_no_selfshaving: ¬ shaves barber barber := (λ h_selfshaving : shaves barber barber => hparadox.mp h_selfshaving h_selfshaving)
+    have h_no_selfshaving: ¬ shaves barber barber := (
+      λ h_selfshaving : shaves barber barber =>
+        have h_no_self_shaving : ¬shaves barber barber := hparadox.mp h_selfshaving
+        absurd h_selfshaving h_no_self_shaving
+    )
     have h_self_shaving : shaves barber barber := hparadox.mpr h_no_selfshaving
     absurd h_self_shaving h_no_selfshaving
 end Ex3
