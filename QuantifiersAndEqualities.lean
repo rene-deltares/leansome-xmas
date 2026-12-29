@@ -88,38 +88,130 @@ section Ex3
 end Ex3
 
 section Ex4
-  def even (n : Nat) : Prop := sorry
+  def even (n : Nat) : Prop :=
+    ∃ (h : Nat), 2 * h = n
 
-  def prime (n : Nat) : Prop := sorry
+  def prime (n : Nat) : Prop :=
+    let divides (x y : Nat) : Prop := ∃ k, k * x = y
+    n > 1 ∧ ∀ d : Nat, divides d n → d = 1 ∨ d = n
 
-  def infinitely_many_primes : Prop := sorry
+  def infinitely_many_primes : Prop :=
+    ∀ n : Nat, ∃ p : Nat, prime p ∧ p > n
 
-  def Fermat_prime (n : Nat) : Prop := sorry
+  def Fermat_prime (n : Nat) : Prop :=
+    prime n ∧ ∃ k, 2^2^k + 1 = n
 
-  def infinitely_many_Fermat_primes : Prop := sorry
+  example : 2^2^5 + 1 = 641 * 6700417 := rfl
 
-  def goldbach_conjecture : Prop := sorry
+  def infinitely_many_Fermat_primes : Prop :=
+    ∀ n : Nat, ∃ p : Nat, Fermat_prime p ∧ p > n
 
-  def Goldbach's_weak_conjecture : Prop := sorry
+  def goldbach_conjecture : Prop :=
+    ∀ n : Nat, (n > 2 ∧ even n) → ∃ (p q : Nat), prime p ∧ prime q ∧ n = p + q
 
-  def Fermat's_last_theorem : Prop := sorry
+  def Goldbach's_weak_conjecture : Prop :=
+    ∀ n : Nat, (n > 5 ∧ ¬even n) → ∃ (p q r : Nat), prime p ∧ prime q ∧ prime r ∧ n = p + q + r
+
+  def Fermat's_last_theorem : Prop :=
+    ∀ x y z n : Nat, (x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0) → x^n = y^n + z^n → n < 3
 end Ex4
 
 section Ex5
   open Classical
+  set_option linter.unusedVariables false
 
   variable (α : Type) (p q : α → Prop)
   variable (r : Prop)
 
-  example : (∃ x : α, r) → r := sorry
-  example (a : α) : r → (∃ x : α, r) := sorry
-  example : (∃ x, p x ∧ r) ↔ (∃ x, p x) ∧ r := sorry
-  example : (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := sorry
+  example : (∃ x : α, r) → r :=
+    λ h : ∃ x : α, r =>
+      Exists.elim h (λ (x : α) (hr : r) => hr)
 
-  example : (∀ x, p x) ↔ ¬ (∃ x, ¬ p x) := sorry
-  example : (∃ x, p x) ↔ ¬ (∀ x, ¬ p x) := sorry
-  example : (¬ ∃ x, p x) ↔ (∀ x, ¬ p x) := sorry
-  example : (¬ ∀ x, p x) ↔ (∃ x, ¬ p x) := sorry
+  example (a : α) : r → (∃ x : α, r) :=
+    λ hr : r => Exists.intro a hr
+
+  example : (∃ x, p x ∧ r) ↔ (∃ x, p x) ∧ r :=
+    ⟨
+      λ h : ∃ x, p x ∧ r => show (∃ x, p x) ∧ r from
+        Exists.elim h
+          λ (x : α) (hand : p x ∧ r) =>
+            ⟨Exists.intro x hand.left, hand.right⟩,
+      λ h : (∃ x, p x) ∧ r => show ∃ x, p x ∧ r from
+        Exists.elim h.left
+          λ (x : α) (hpx : p x) => Exists.intro x ⟨hpx, h.right⟩
+    ⟩
+
+  example : (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) :=
+    ⟨
+      λ h : ∃ x, p x ∨ q x => show (∃ x, p x) ∨ (∃ x, q x) from
+      Exists.elim h
+        λ (x : α) (hor : p x ∨ q x) =>
+          Or.elim hor
+            (λ hpx : p x => Or.inl (Exists.intro x hpx))
+            (λ hqx : q x => Or.inr (Exists.intro x hqx)),
+      λ h : (∃ x, p x) ∨ (∃ x, q x) => show ∃ x, p x ∨ q x from
+        Or.elim h
+          (λ hleft : ∃ x, p x => Exists.elim hleft
+            λ (x : α) (hpx : p x) => Exists.intro x (Or.inl hpx)
+          )
+          (λ hright : ∃ x, q x => Exists.elim hright
+            λ (x : α) (hqx : q x) => Exists.intro x (Or.inr hqx)
+          )
+    ⟩
+
+  example : (∀ x, p x) ↔ ¬ (∃ x, ¬ p x) :=
+    ⟨
+      λ h : ∀ x, p x => show ¬ (∃ x, ¬ p x) from
+        λ hex : ∃ x, ¬ p x => show False from
+          Exists.elim hex
+            λ (x : α) (hnpx : ¬ p x) => absurd (h x) hnpx,
+      λ (h : ¬ (∃ x, ¬ p x)) (x : α) => show p x from
+        byContradiction
+          λ hc : ¬ p x =>
+            have : ∃ x, ¬ p x := Exists.intro x hc
+            absurd this h
+    ⟩
+
+
+  example : (∃ x, p x) ↔ ¬ (∀ x, ¬ p x) :=
+    ⟨
+      λ (h1 : ∃ x, p x) (h2 : ∀ x, ¬ p x) => show False from
+        Exists.elim h1
+          (λ (x : α) (hpx : p x) =>
+            have : ¬ p x := h2 x
+            absurd hpx this
+          ),
+      λ h : ¬ (∀ x, ¬ p x) => show ∃ x, p x from
+        byContradiction
+          λ hc : ¬ ∃ x, p x =>
+            h (λ (x : α) (hpx : p x) => show False from
+              have : ∃ x, p x := Exists.intro x hpx
+              absurd this hc
+            )
+    ⟩
+
+  example : (¬ ∃ x, p x) ↔ (∀ x, ¬ p x) :=
+    ⟨
+      λ (h : ¬ ∃ x, p x) (x : α) (hpx : p x) => show False from
+        absurd (Exists.intro x hpx) h,
+      λ (hall : ∀ x, ¬ p x) (hex : ∃ x, p x) => show False from
+        Exists.elim hex
+          λ (x : α) (hpx : p x) => absurd hpx (hall x)
+    ⟩
+
+  example : (¬ ∀ x, p x) ↔ (∃ x, ¬ p x) :=
+    ⟨
+      λ h : ¬ ∀ x, p x => show ∃ x, ¬ p x from
+        byContradiction
+          λ hc : ¬ ∃ x, ¬ p x => show False from
+            h (λ x : α => show p x from
+              byContradiction
+                λ hnpx : ¬ p x => absurd (Exists.intro x hnpx) hc
+            ),
+      λ (hex : ∃ x, ¬ p x) (hall : ∀ x, p x) => show False from
+        Exists.elim hex
+          λ (x : α) (hnpx : ¬ p x) => absurd (hall x) hnpx
+    ⟩
 
   example : (∀ x, p x → r) ↔ (∃ x, p x) → r := sorry
   example (a : α) : (∃ x, p x → r) ↔ (∀ x, p x) → r := sorry
