@@ -225,24 +225,18 @@ section Ex5
   example (a : α) : (∃ x, p x → r) ↔ (∀ x, p x) → r :=
     ⟨
       λ (hex : ∃ x, p x → r) (hall : ∀ x, p x) => show r from
-        Exists.elim hex
-          λ (x : α) (h : p x → r) => h (hall x),
+        Exists.elim hex λ (x : α) (h : p x → r) => h (hall x),
       λ h : (∀ x, p x) → r => show ∃ x, p x → r from -- Very difficult :(
         byCases
           (λ h_all : ∀ x, p x => Exists.intro a (λ _ : p a => h h_all))
           (λ h_not_all : ¬ ∀ x, p x =>
-            byContradiction
-              (λ hnex : ¬ ∃ x, p x → r => show False from
-                have : ∀ x, p x :=
-                  λ (x : α) => show p x from
-                    byContradiction
-                      (λ hnpx : ¬ p x => show False from
-                        have : ∃ x, p x → r :=
-                          Exists.intro x (λ hpx : p x => show r from absurd hpx hnpx)
-                        absurd this hnex
-                      )
-                absurd this h_not_all
-              )
+            byContradiction λ hnex : ¬ ∃ x, p x → r => show False from
+              have : ∀ x, p x := λ (x : α) => show p x from
+                byContradiction λ hnpx : ¬ p x => show False from
+                  have : ∃ x, p x → r :=
+                    Exists.intro x (λ hpx : p x => show r from absurd hpx hnpx)
+                  absurd this hnex
+              absurd this h_not_all
           )
     ⟩
 
