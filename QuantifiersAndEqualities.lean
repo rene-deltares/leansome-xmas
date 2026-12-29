@@ -30,17 +30,58 @@ section Ex2
   variable (α : Type) (p q : α → Prop)
   variable (r : Prop)
 
-  example : α → ((∀ x : α, r) ↔ r) := sorry
-  example : (∀ x, p x ∨ r) ↔ (∀ x, p x) ∨ r := sorry
-  example : (∀ x, r → p x) ↔ (r → ∀ x, p x) := sorry
+  example : α → ((∀ _ : α, r) ↔ r) :=
+    (λ (a : α) =>
+      have hltr : (∀ _ : α, r) → r :=
+        (λ (h : ∀ _ : α, r) => h a)
+      have hrtl : r → (∀ _ : α, r) :=
+        (λ (hr : r) (_ : α) => hr)
+      ⟨hltr, hrtl⟩
+    )
+
+  open Classical
+
+  example : (∀ x, p x ∨ r) ↔ (∀ x, p x) ∨ r := -- One direction requires classical logic.
+    have hltr : (∀ x, p x ∨ r) → (∀ x, p x) ∨ r :=
+      (λ h : ∀ x, p x ∨ r => show (∀ x, p x) ∨ r from
+        Or.elim (em r)
+          (λ hr : r => Or.inr hr)
+          (λ hnr : ¬r =>
+            Or.inl (
+              λ x : α => show p x from
+                have : p x ∨ r := h x
+                Or.elim this
+                  (λ hpx : p x => hpx)
+                  (λ hr : r => absurd hr hnr)
+            )
+          )
+      )
+    have hrtl : (∀ x, p x) ∨ r → (∀ x, p x ∨ r) :=
+      (λ (h : (∀ x, p x) ∨ r) (x : α) => show p x ∨ r from
+        Or.elim h
+          (λ (hl : ∀ x, p x) => Or.inl (hl x))
+          (λ (hr : r) => Or.inr hr)
+      )
+    ⟨hltr, hrtl⟩
+
+  example : (∀ x, r → p x) ↔ (r → ∀ x, p x) :=
+    have hltr :=
+      (λ (h : ∀ x, r → p x) (hr : r) (x : α) => show p x from (h x) hr)
+    have hrtl :=
+      (λ (h : r → ∀ x, p x) (x : α) (hr : r) => show p x from h hr x)
+    ⟨hltr, hrtl⟩
 end Ex2
 
 section Ex3
+  open Classical
   variable (men : Type) (barber : men)
   variable (shaves : men → men → Prop)
 
   example (h : ∀ x : men, shaves barber x ↔ ¬ shaves x x) : False :=
-    sorry
+    have hparadox : shaves barber barber ↔ ¬ shaves barber barber := h barber
+    have h_no_selfshaving: ¬ shaves barber barber := (λ h_selfshaving : shaves barber barber => hparadox.mp h_selfshaving h_selfshaving)
+    have h_self_shaving : shaves barber barber := hparadox.mpr h_no_selfshaving
+    absurd h_self_shaving h_no_selfshaving
 end Ex3
 
 section Ex4
