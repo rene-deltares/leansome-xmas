@@ -226,7 +226,7 @@ section Ex5
     ⟨
       λ (hex : ∃ x, p x → r) (hall : ∀ x, p x) => show r from
         Exists.elim hex λ (x : α) (h : p x → r) => h (hall x),
-      λ h : (∀ x, p x) → r => show ∃ x, p x → r from -- Very difficult :(
+      λ h : (∀ x, p x) → r => show ∃ x, p x → r from -- Very difficult :O
         byCases
           (λ h_all : ∀ x, p x => Exists.intro a (λ _ : p a => h h_all))
           (λ h_not_all : ¬ ∀ x, p x =>
@@ -240,5 +240,17 @@ section Ex5
           )
     ⟩
 
-  example (a : α) : (∃ x, r → p x) ↔ (r → ∃ x, p x) := sorry
+  example (a : α) : (∃ x, r → p x) ↔ (r → ∃ x, p x) :=
+    ⟨
+      λ h : ∃ x, r → p x => show r → ∃ x, p x from
+        let ⟨(w : α), (hw : r → p w)⟩ := h
+        λ hr : r => ⟨w, hw hr⟩,
+      λ h : r → ∃ x, p x => show ∃ x, r → p x from
+        byCases
+          (λ hr : r =>
+            let ⟨(w : α), (hpw : p w)⟩ := h hr
+            ⟨w, (λ hr : r => hpw)⟩
+          )
+          (λ hnr : ¬r => ⟨a, λ hr : r => show p a from absurd hr hnr⟩)
+    ⟩
 end Ex5
