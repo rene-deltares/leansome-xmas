@@ -1,4 +1,4 @@
-section Ex5
+section Ex1
   open Classical
   set_option linter.unusedVariables false
 
@@ -23,18 +23,15 @@ section Ex5
   example : (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
     constructor
     · intro ⟨(w : α), (h : p w ∨ q w)⟩
-      show (∃ x, p x) ∨ (∃ x, q x)
-      cases h with
-      | inl hpw =>
+      match h with
+      | Or.inl hpw =>
         exact Or.inl ⟨w, hpw⟩
-      | inr hqw =>
+      | Or.inr hqw =>
         exact Or.inr ⟨w, hqw⟩
-    · intro (h : (∃ x, p x) ∨ (∃ x, q x))
-      show ∃ x, p x ∨ q x
-      apply Or.elim h
-      · intro ⟨(w : α), (hpw : p w)⟩
+    · intro
+      | Or.inl ⟨w, hpw⟩ =>
         exact ⟨w, Or.inl hpw⟩
-      · intro ⟨(w : α), (hqw : q w)⟩
+      | Or.inr ⟨w, hqw⟩ =>
         exact ⟨w, Or.inr hqw⟩
 
   example : (∀ x, p x) ↔ ¬ (∃ x, ¬ p x) := by
@@ -124,4 +121,9 @@ section Ex5
         exact ⟨w, λ _ => hpw⟩
       · intro (hnr : ¬ r)
         exact ⟨a, λ hr : r => absurd hr hnr⟩
-end Ex5
+end Ex1
+
+section Ex2
+  example (p q r : Prop) (hp : p) : (p ∨ q ∨ r) ∧ (q ∨ p ∨ r) ∧ (q ∨ r ∨ p) := by
+    (repeat (any_goals apply And.intro)) <;> (repeat (first | apply Or.inl ; assumption | apply Or.inr | assumption))
+end Ex2
